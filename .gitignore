@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# Per-box configs (contain absolute paths specific to the user)
+*.conf
+
+# Local user config (overrides)
+config.fish
