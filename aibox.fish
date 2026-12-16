@@ -344,6 +344,30 @@ function aibox-login --description 'Authenticate Claude Code in container NAME (
 end
 
 
+function aibox-resume --description 'Resume the last Claude Code session in container NAME'
+    argparse -n aibox-resume h/help -- $argv; or return 1
+    set -l name $argv[1]
+    if set -q _flag_help; or test -z "$name"
+        echo "usage: aibox-resume NAME"
+        echo "  Resumes the most recent Claude Code conversation in the box."
+        echo "  (Use 'aibox-enter NAME claude --resume' to pick from all sessions.)"
+        return 1
+    end
+    __aibox_container_exists $name; or begin; __aibox_err "no container '$name'"; return 1; end
+    __aibox_docker start $name; or return 1
+
+    set -l ex -i
+    test -t 0; and set -a ex -t
+    set -l user (__aibox_label container $name aibox.user)
+    if test -n "$user"; and test "$user" != "root"
+        set -a ex --user $user --workdir /host-share --env HOME=/home/$user \
+                    --env USER=$user --env LANG=C.UTF-8 --env LC_ALL=C.UTF-8
+    end
+
+    docker exec $ex $name claude --continue
+end
+
+
 function aibox-build --description 'Build the aibox base image from scratch (extra args -> docker build)'
     test -f $AIBOX_IMAGE_DIR/Containerfile
     or begin; __aibox_err "no Containerfile in $AIBOX_IMAGE_DIR"; return 1; end
@@ -393,6 +417,6 @@ function aibox-rm --description 'Remove container, snapshots and config (keeps s
     echo "✔ done (share dir kept: $share)"
 end
 
-for f in aibox-enter aibox-login aibox-snapshot aibox-restore aibox-rm
+for f in aibox-enter aibox-login aibox-resume aibox-snapshot aibox-restore aibox-rm
     complete -c $f -f -a '(__aibox_names)'
 end

@@ -73,6 +73,7 @@ aibox-enter mybox claude
 | `aibox-create NAME [SHARE_DIR]` | Create a box. Flags: `-i` image, `-p` number of ports, `-l/--lan` (LAN exposure), `-m` memory, `-c` CPUs, `-D` device |
 | `aibox-enter [-r] NAME [CMD...]` | Enter the box (run `CMD` or get an interactive shell). `-r` = root |
 | `aibox-login NAME` | Run the Claude Code OAuth login (paste-code flow) in the box |
+| `aibox-resume NAME` | Resume the last Claude Code conversation in the box (`claude --continue`) |
 | `aibox-snapshot NAME [-d]` | Commit the container as `localhost/aibox:NAME`; previous becomes `NAME-old`; `-d` deletes the old one |
 | `aibox-restore NAME [-o] [-y]` | Recreate the box from its snapshot (`-o` = the previous one) |
 | `aibox-ls` | List boxes + snapshots |
@@ -130,6 +131,42 @@ shared with that box.
 > The guard protects the *mount* step. Inside the container, Claude Code still has full
 > control of the container's own (ephemeral) filesystem and outbound network access –
 > that is the intended, isolated sandbox.
+
+## Preserving sessions (full chat history)
+
+Claude Code stores its conversation history in `~/.claude/projects/` inside the
+container's filesystem. As long as that filesystem is preserved, you can resume the
+exact same conversation.
+
+### While the container is still running
+
+The session is already there. Just resume it:
+
+```sh
+aibox-resume mybox
+```
+
+- `aibox-resume` runs `claude --continue` – resumes the **most recent** conversation.
+- For a picker of **all** previous sessions: `aibox-enter mybox claude --resume`.
+
+### After `aibox-rm` (container destroyed)
+
+The container's filesystem is gone, so you need a snapshot:
+
+```sh
+# Before destroying the box:
+aibox-snapshot mybox          # docker commit → bakes ~/.claude/ (incl. chat history)
+
+# Later, recreate the box:
+aibox-restore mybox           # docker run from the snapshot image
+
+# Resume the conversation:
+aibox-resume mybox
+```
+
+> [!IMPORTANT]
+> Without a snapshot, the session is lost when the container is removed. Run
+> `aibox-snapshot` whenever you're about to `aibox-rm` or at a good stopping point.
 
 ## Authentication (the browser problem)
 
