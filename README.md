@@ -13,6 +13,8 @@ Each **box** (a named container) gets:
 > **Platform:** macOS (Docker Desktop). Apple Silicon is supported – the base image
 > has an `arm64` build.
 
+**Thanks to @marwyg for providing the inital Linux/Podman version of aibox.fish**
+
 ---
 
 ## Requirements
