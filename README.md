@@ -29,9 +29,10 @@ Each **box** (a named container) gets:
 mkdir -p ~/.config/fish/conf.d
 cp aibox.fish ~/.config/fish/conf.d/
 
-# 2. Create the base-image folder and put the Containerfile there
+# 2. Create the base-image folder and put the Containerfile + skills there
 mkdir -p ~/dev/ai/aibox-image
 cp Containerfile ~/dev/ai/aibox-image/
+cp -R claude-config ~/dev/ai/aibox-image/   # global skills/subagents (baked into the image)
 
 # 3. (Optional) create your own config with overrides
 mkdir -p ~/.config/aibox
@@ -133,6 +134,107 @@ shared with that box.
 > The guard protects the *mount* step. Inside the container, Claude Code still has full
 > control of the container's own (ephemeral) filesystem and outbound network access –
 > that is the intended, isolated sandbox.
+
+## Skills and Subagents
+
+Claude Code can be extended with **skills** (reusable prompts invoked with `/name`
+or auto-invoked) and **subagents** (specialized agents with their own tools and
+context). You can add them at three scopes, and they **combine** — Claude Code
+discovers them from all locations simultaneously.
+
+### Where to put them
+
+| Scope | Location | Persists? | Use when… |
+|---|---|---|---|
+| **Per-repo** | `<repo>/.claude/skills/` or `.claude/agents/` (in the shared folder) | ✅ Always (it's on your Mac) | Project-specific workflows, team-shared |
+| **Per-box** | `~/.claude/skills/` or `~/.claude/agents/` (inside the container) | ⚠️ Only with `aibox-snapshot` | Personal tools across all repos in one box |
+| **Global (all boxes)** | Baked into the image via `claude-config/` | ✅ In the image | Tools you want everywhere, rarely change |
+
+> **Priority:** if a skill/subagent has the same `name` in multiple locations, the
+> **per-repo** version wins (highest priority), then per-box, then global.
+
+### Global skills (baked into the image)
+
+The `claude-config/` folder in this repo is copied into every container at build time:
+
+```
+claude-config/
+├── skills/
+│   └── deploy-check/SKILL.md    ← example skill
+└── agents/
+    └── lint-runner.md           ← example subagent
+```
+
+Add your own files here, then rebuild:
+```sh
+aibox-build --build-arg UID=$(id -u)
+```
+
+Every new box gets them automatically. (Existing boxes need `aibox-rm` + `aibox-create`
+to pick up the new image.)
+
+### Per-repo skills (in the shared folder)
+
+Create a `.claude/` directory in your repo (on your Mac, in the shared folder):
+
+```sh
+mkdir -p ~/dev/ai/volumes/mybox/.claude/skills/my-skill
+mkdir -p ~/dev/ai/volumes/mybox/.claude/agents
+```
+
+**Skill** — `.claude/skills/review/SKILL.md`:
+```markdown
+---
+name: review
+description: Review the current diff for bugs and style issues
+when_to_use: When the user asks to review code or a pull request
+---
+
+Review the changes in the current branch against main.
+Focus on:
+1. Logic errors and edge cases
+2. Security issues
+3. Style consistency with the project's conventions
+```
+
+**Subagent** — `.claude/agents/test-runner.md`:
+```markdown
+---
+name: test-runner
+description: Run tests and report failures. Use when the user asks to run tests.
+tools: Bash, Read, Grep
+---
+
+You are a test runner. Run the project's test suite,
+summarize pass/fail counts, and for each failure show
+the relevant assertion and file/line.
+```
+
+These are version-controlled with your repo and available in the container
+automatically (no snapshot needed, they survive `aibox-rm`).
+
+### Per-box skills (global inside one container)
+
+For tools you want across all repos in a single box (but not in every box):
+
+```sh
+aibox-enter mybox sh -c 'mkdir -p /home/dev/.claude/skills/my-tool'
+# ... write the SKILL.md ...
+aibox-snapshot mybox   # save it!
+```
+
+Or just ask Claude Code inside the box:
+```
+"create a skill called 'db-migrate' that checks migration order before applying"
+```
+
+### Using them
+
+Inside Claude Code:
+```
+/review              # invoke a skill by name
+"run the tests"      # Claude auto-delegates to the test-runner subagent
+```
 
 ## Preserving sessions (full chat history)
 

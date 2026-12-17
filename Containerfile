@@ -25,6 +25,8 @@ RUN npm install -g @anthropic-ai/claude-code
 # Non-root user (UID matches the host; GID auto-assigned)
 RUN useradd -u "$UID" -m -s /bin/bash dev
 
+# Bake in global skills/subagents (available in every box)
+COPY claude-config/ /home/dev/.claude/
 
 # aibox-enter reads this label to run as 'dev' (and -r to drop to root)
 LABEL aibox.user=dev
