@@ -6,3 +6,7 @@
 
 # Local user config (overrides)
 config.fish
+
+# local user config (overrides)
+.claude
+skills-lock.json

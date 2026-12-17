@@ -17,6 +17,21 @@ Each **box** (a named container) gets:
 
 ---
 
+## Table of contents
+
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Commands](#commands)
+- [How it works](#how-it-works)
+- [What Claude Code can access – and what is protected](#what-claude-code-can-access--and-what-is-protected)
+- [Skills and Subagents](#skills-and-subagents)
+- [Preserving sessions (full chat history)](#preserving-sessions-full-chat-history)
+- [Authentication (the browser problem)](#authentication-the-browser-problem)
+- [Configuration](#configuration)
+- [Running multiple repos in parallel](#running-multiple-repos-in-parallel)
+- [Troubleshooting](#troubleshooting)
+
 ## Requirements
 
 - [fish](https://fishshell.com/) (`brew install fish`)
@@ -168,24 +183,24 @@ to pick up the new image.)
 
 These skills ship in `claude-config/skills/` and are available in every box.
 
-| Skill | Description | Source |
+| Skill | Description | User-invoked |
 |---|---|---|
-| `/codebase-design` | Shared vocabulary for designing deep modules — interfaces, seams, testability, AI-navigability. | [SKILL.md](claude-config/skills/codebase-design/SKILL.md) |
-| `/deploy-check` | Verify deployment configuration before pushing changes or a release. | [SKILL.md](claude-config/skills/deploy-check/SKILL.md) |
-| `/domain-modeling` | Build and sharpen a project's domain model — terminology, `GLOSSARY.md`, ADRs. | [SKILL.md](claude-config/skills/domain-modeling/SKILL.md) |
-| `/grill-me` | A relentless interview to sharpen a plan or design. (user-invoked only) | [SKILL.md](claude-config/skills/grill-me/SKILL.md) |
-| `/grill-with-docs` | A relentless interview to sharpen a plan or design, creating docs (ADRs, glossary) as you go. (user-invoked only) | [SKILL.md](claude-config/skills/grill-with-docs/SKILL.md) |
-| `/grilling` | Grill the user relentlessly about a plan, decision, or idea to stress-test their thinking. | [SKILL.md](claude-config/skills/grilling/SKILL.md) |
-| `/improve-codebase-architecture` | Scan a codebase for deepening opportunities, present them as an HTML report, then grill through your pick. (user-invoked only) | [SKILL.md](claude-config/skills/improve-codebase-architecture/SKILL.md) |
+| [`/codebase-design`](claude-config/skills/codebase-design/SKILL.md) | Shared vocabulary for designing deep modules — interfaces, seams, testability, AI-navigability. | No |
+| [`/deploy-check`](claude-config/skills/deploy-check/SKILL.md) | Verify deployment configuration before pushing changes or a release. | No |
+| [`/domain-modeling`](claude-config/skills/domain-modeling/SKILL.md) | Build and sharpen a project's domain model — terminology, `GLOSSARY.md`, ADRs. | No |
+| [`/grill-me`](claude-config/skills/grill-me/SKILL.md) | A relentless interview to sharpen a plan or design. | Yes |
+| [`/grill-with-docs`](claude-config/skills/grill-with-docs/SKILL.md) | A relentless interview to sharpen a plan or design, creating docs (ADRs, glossary) as you go. | Yes |
+| [`/grilling`](claude-config/skills/grilling/SKILL.md) | Grill the user relentlessly about a plan, decision, or idea to stress-test their thinking. | No |
+| [`/improve-codebase-architecture`](claude-config/skills/improve-codebase-architecture/SKILL.md) | Scan a codebase for deepening opportunities, present them as an HTML report, then grill through your pick. | Yes |
 
-> Skills marked *user-invoked only* have `disable-model-invocation: true` — Claude won't
-> trigger them on its own; you run them by typing the `/name`.
+> Skills marked **Yes** in *User-invoked* have `disable-model-invocation: true` — Claude
+> won't trigger them on its own; you run them by typing the `/name`.
 
 #### Subagents bundled in this repo
 
-| Subagent | Description | Source |
-|---|---|---|
-| `lint-runner` | Runs the project's linters/formatters and reports issues by severity. | [lint-runner.md](claude-config/agents/lint-runner.md) |
+| Subagent | Description |
+|---|---|
+| [`lint-runner`](claude-config/agents/lint-runner.md) | Runs the project's linters/formatters and reports issues by severity. |
 
 ### Per-repo skills (in the shared folder)
 

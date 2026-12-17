@@ -1,7 +1,6 @@
 ---
 name: deploy-check
-description: Verify deployment configuration before pushing changes
-when_to_use: When the user asks to check deployment readiness or before a release
+description: Verify deployment configuration before pushing changes. Use when the user asks to check deployment readiness or before a release
 ---
 
 Before pushing changes, verify:
