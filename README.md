@@ -228,6 +228,39 @@ Or just ask Claude Code inside the box:
 "create a skill called 'db-migrate' that checks migration order before applying"
 ```
 
+### Installing skills from [skills.sh](https://www.skills.sh)
+
+The [`skills` CLI](https://www.skills.sh/docs/cli) (`npx skills`) installs skills from
+GitHub or skills.sh into a `.claude/skills/` folder on the machine you run it on.
+**Run it on your Mac** (it needs Node ≥ 22.20 — the container's `node:20-slim` base is
+too old), pointing it at the place you want the skill to live.
+
+**Per-repo (easiest):** install into the box's shared folder. The skill lands in your
+repo's `.claude/skills/` and is visible in the container automatically — no rebuild,
+no snapshot, and it's version-controlled with your code:
+
+```sh
+cd ~/dev/ai/volumes/mybox
+npx skills add https://github.com/mattpocock/skills --skill grill-me -a claude-code -y
+```
+
+- `-a claude-code` targets Claude Code (writes to `.claude/skills/`).
+- `-y` skips the confirmation prompts.
+
+**Global (every box):** install into the `claude-config/` folder that gets baked into
+the image, then rebuild:
+
+```sh
+cd ~/dev/ai/aibox-image
+npx skills add https://github.com/mattpocock/skills --skill grill-me -a claude-code -y
+cp -R .claude/skills/grill-me claude-config/skills/
+rm -rf .claude .agents skills-lock.json   # clean up the CLI's temp files
+aibox-build --build-arg UID=$(id -u)
+```
+
+> **Tip:** `npx skills add <repo> --list` previews a repo's skills before installing,
+> and `npx skills find` searches skills.sh.
+
 ### Using them
 
 Inside Claude Code:
