@@ -186,8 +186,7 @@ mkdir -p ~/dev/ai/volumes/mybox/.claude/agents
 ```markdown
 ---
 name: review
-description: Review the current diff for bugs and style issues
-when_to_use: When the user asks to review code or a pull request
+description: Review the current diff for bugs and style issues. Use when the user asks to review code or a pull request.
 ---
 
 Review the changes in the current branch against main.
