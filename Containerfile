@@ -27,6 +27,7 @@ RUN useradd -u "$UID" -m -s /bin/bash dev
 
 # Bake in global skills/subagents (available in every box)
 COPY claude-config/ /home/dev/.claude/
+RUN chown -R dev:dev /home/dev/.claude
 
 # aibox-enter reads this label to run as 'dev' (and -r to drop to root)
 LABEL aibox.user=dev
