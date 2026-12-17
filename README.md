@@ -232,8 +232,11 @@ Or just ask Claude Code inside the box:
 
 The [`skills` CLI](https://www.skills.sh/docs/cli) (`npx skills`) installs skills from
 GitHub or skills.sh into a `.claude/skills/` folder on the machine you run it on.
-**Run it on your Mac** (it needs Node ≥ 22.20 — the container's `node:20-slim` base is
-too old), pointing it at the place you want the skill to live.
+**Run it on your Mac** (so the skill lands in the shared folder or `claude-config/`
+rather than the container's ephemeral filesystem), pointing it at the place you want
+the skill to live. (The CLI needs Node ≥ 22.20 — the image's `node:24-slim` base
+satisfies this, but running it inside the container would only write to that box's
+throwaway filesystem.)
 
 **Per-repo (easiest):** install into the box's shared folder. The skill lands in your
 repo's `.claude/skills/` and is visible in the container automatically — no rebuild,

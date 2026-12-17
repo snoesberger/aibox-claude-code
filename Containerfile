@@ -5,7 +5,7 @@
 # read AND write the shared folder):
 #   aibox-build --build-arg UID=$(id -u)
 
-FROM node:20-slim
+FROM node:24-slim
 
 # Match the container user to your Mac user. Without this, the shared
 # folder (~/dev/ai/volumes/<name>) would be owned by your Mac UID and a
