@@ -155,16 +155,7 @@ discovers them from all locations simultaneously.
 
 ### Global skills (baked into the image)
 
-The `claude-config/` folder in this repo is copied into every container at build time:
-
-```
-claude-config/
-├── skills/
-│   └── deploy-check/SKILL.md    ← example skill
-└── agents/
-    └── lint-runner.md           ← example subagent
-```
-
+The `claude-config/` folder in this repo is copied into every container at build time.
 Add your own files here, then rebuild:
 ```sh
 aibox-build --build-arg UID=$(id -u)
@@ -172,6 +163,29 @@ aibox-build --build-arg UID=$(id -u)
 
 Every new box gets them automatically. (Existing boxes need `aibox-rm` + `aibox-create`
 to pick up the new image.)
+
+#### Skills bundled in this repo
+
+These skills ship in `claude-config/skills/` and are available in every box.
+
+| Skill | Description | Source |
+|---|---|---|
+| `/codebase-design` | Shared vocabulary for designing deep modules — interfaces, seams, testability, AI-navigability. | [SKILL.md](claude-config/skills/codebase-design/SKILL.md) |
+| `/deploy-check` | Verify deployment configuration before pushing changes or a release. | [SKILL.md](claude-config/skills/deploy-check/SKILL.md) |
+| `/domain-modeling` | Build and sharpen a project's domain model — terminology, `GLOSSARY.md`, ADRs. | [SKILL.md](claude-config/skills/domain-modeling/SKILL.md) |
+| `/grill-me` | A relentless interview to sharpen a plan or design. (user-invoked only) | [SKILL.md](claude-config/skills/grill-me/SKILL.md) |
+| `/grill-with-docs` | A relentless interview to sharpen a plan or design, creating docs (ADRs, glossary) as you go. (user-invoked only) | [SKILL.md](claude-config/skills/grill-with-docs/SKILL.md) |
+| `/grilling` | Grill the user relentlessly about a plan, decision, or idea to stress-test their thinking. | [SKILL.md](claude-config/skills/grilling/SKILL.md) |
+| `/improve-codebase-architecture` | Scan a codebase for deepening opportunities, present them as an HTML report, then grill through your pick. (user-invoked only) | [SKILL.md](claude-config/skills/improve-codebase-architecture/SKILL.md) |
+
+> Skills marked *user-invoked only* have `disable-model-invocation: true` — Claude won't
+> trigger them on its own; you run them by typing the `/name`.
+
+#### Subagents bundled in this repo
+
+| Subagent | Description | Source |
+|---|---|---|
+| `lint-runner` | Runs the project's linters/formatters and reports issues by severity. | [lint-runner.md](claude-config/agents/lint-runner.md) |
 
 ### Per-repo skills (in the shared folder)
 
