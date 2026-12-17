@@ -186,7 +186,8 @@ mkdir -p ~/dev/ai/volumes/mybox/.claude/agents
 ```markdown
 ---
 name: review
-description: Review the current diff for bugs and style issues. Use when the user asks to review code or a pull request.
+description: Review the current diff for bugs and style issues.
+when_to_use: When the user asks to review code or a pull request.
 ---
 
 Review the changes in the current branch against main.
@@ -195,6 +196,14 @@ Focus on:
 2. Security issues
 3. Style consistency with the project's conventions
 ```
+
+> **Frontmatter fields:** `name` (optional, defaults to the folder name) and
+> `description` (the main trigger signal — Claude matches on this to decide when to
+> load the skill) are part of the open Agent Skills standard. `when_to_use` is a
+> **Claude Code extension** that adds extra trigger context; it's not in the open
+> standard and older Claude Code versions may ignore it. If in doubt, fold the
+> "when to use" phrasing into `description` (e.g. `… Use when the user asks to
+> review code.`), which works everywhere.
 
 **Subagent** — `.claude/agents/test-runner.md`:
 ```markdown
